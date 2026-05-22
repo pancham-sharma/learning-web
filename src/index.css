@@ -1,0 +1,525 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design Tokens & Theme Variables */
+:root {
+  /* DARK MODE (default: Forest Night) */
+  --bg-base:        #121c11;   /* Very deep forest moss */
+  --bg-surface:     #172416;   /* Deep moss surface */
+  --bg-card:        #1f301e;   /* Forest card */
+  --bg-glass:       rgba(23, 36, 22, 0.55);
+  --border-subtle:  rgba(173, 192, 168, 0.08);
+  --border-glass:   rgba(173, 192, 168, 0.15);
+  --text-primary:   #f4f6f4;   /* Soft warm off-white */
+  --text-secondary: #adc0a8;   /* Sage green */
+  --text-muted:     #747871;   /* Forest lichen gray */
+
+  /* BRAND COLORS (Forest Night) */
+  --primary:        #adc0a8;   /* Light Sage Green */
+  --primary-dark:   #283827;
+  --primary-light:  #d4e8cf;
+  --accent-cyan:    #ff996e;   /* Light Terracotta */
+  --accent-amber:   #ffb598;
+  --success:        #adc0a8;
+  --danger:         #ffdad6;
+
+  /* GRADIENTS */
+  --grad-brand:     linear-gradient(135deg, #3e4f3c 0%, #974723 100%);
+  --grad-warm:      linear-gradient(135deg, #ff996e 0%, #974723 100%);
+  --grad-cool:      linear-gradient(135deg, #283827 0%, #3e4f3c 100%);
+  --grad-card:      linear-gradient(145deg, rgba(62, 79, 60, 0.25), rgba(151, 71, 35, 0.08));
+
+  /* TRANSITION PRESETS */
+  --ease-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-base:   300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-slow:   500ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-expo:   600ms cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* Light Mode Overrides (Warm Parchment) */
+body.light, .light {
+  --bg-base:        #fff8f3;   /* Soft light cream parchment */
+  --bg-surface:     #fbf2ea;   /* Warm sand cream */
+  --bg-card:        #f5ece4;   /* Warm tea parchment */
+  --bg-glass:       rgba(245, 236, 228, 0.65);
+  --border-subtle:  rgba(74, 88, 71, 0.08);
+  --border-glass:   rgba(74, 88, 71, 0.16);
+  --text-primary:   #1f1b16;   /* Deep charcoal-brown ink */
+  --text-secondary: #444842;   /* Muted organic gray */
+  --text-muted:     #747871;   /* Medium gray */
+
+  /* BRAND COLORS (Warm Parchment) */
+  --primary:        #283827;   /* Deep Moss Green */
+  --primary-dark:   #101f0f;
+  --primary-light:  #51634f;
+  --accent-cyan:    #974723;   /* Terracotta */
+  --accent-amber:   #772f0c;
+  --success:        #283827;
+  --danger:         #ba1a1a;
+
+  /* GRADIENTS */
+  --grad-brand:     linear-gradient(135deg, #283827 0%, #974723 100%);
+  --grad-warm:      linear-gradient(135deg, #974723 0%, #772f0c 100%);
+  --grad-cool:      linear-gradient(135deg, #283827 0%, #3e4f3c 100%);
+  --grad-card:      linear-gradient(145deg, rgba(40, 56, 39, 0.06), rgba(151, 71, 35, 0.03));
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: "Nunito Sans", system-ui, sans-serif;
+    transition: background-color var(--ease-base), color var(--ease-base);
+    overflow-x: hidden;
+    position: relative;
+  }
+  
+  /* Subtle natural texture overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    opacity: 0.015;
+    pointer-events: none;
+    z-index: 9999;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+
+  body.light::before {
+    opacity: 0.03; /* slightly more visible texture on white parchment */
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+}
+
+/* Glassmorphism Card Standard - River Stone Shape */
+.glass-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 24px; /* rounded-xl (1.5rem) */
+  box-shadow:
+    0 12px 32px rgba(40, 56, 39, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 0 0 1px rgba(40, 56, 39, 0.02); /* Inner glow */
+  transition: transform var(--ease-spring), border-color var(--ease-base), box-shadow var(--ease-base);
+}
+
+.glass-card:hover {
+  transform: translateY(-4px) scale(1.005);
+  border-color: var(--primary);
+  box-shadow:
+    0 16px 40px rgba(151, 71, 35, 0.08), /* subtle terracotta glow */
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 0 1px rgba(151, 71, 35, 0.04);
+}
+
+/* Light mode specific glass adjustments */
+body.light .glass-card, .light .glass-card {
+  background: rgba(245, 236, 228, 0.65);
+  border-color: rgba(74, 88, 71, 0.12);
+  box-shadow: 
+    0 8px 30px rgba(74, 88, 71, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+body.light .glass-card:hover, .light .glass-card:hover {
+  transform: translateY(-4px) scale(1.005);
+  border-color: var(--accent-cyan); /* terracotta focus */
+  box-shadow: 
+    0 12px 36px rgba(151, 71, 35, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Keyframes and Animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes floatUp {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(151, 71, 35, 0.3);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(151, 71, 35, 0);
+  }
+}
+
+@keyframes pulseGlowSuccess {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(40, 56, 39, 0.3);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(40, 56, 39, 0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Animation Utility Classes */
+.animate-fade-up {
+  animation: fadeUp var(--ease-base) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--ease-base) forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn var(--ease-spring) forwards;
+}
+
+.animate-slide-right {
+  animation: slideRight var(--ease-base) forwards;
+}
+
+.animate-float {
+  animation: floatUp 4s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2.5s infinite;
+}
+
+.animate-pulse-glow-success {
+  animation: pulseGlowSuccess 2.5s infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 15s linear infinite;
+}
+
+.shimmer-bg {
+  background: linear-gradient(90deg, var(--bg-glass) 25%, rgba(151, 71, 35, 0.08) 50%, var(--bg-glass) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-glass);
+  border-radius: 999px;
+  border: 3px solid var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(151, 71, 35, 0.4);
+}
+
+/* Typography Helpers (Fraunces + Nunito Sans) */
+.text-display-2xl {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.text-display-xl {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(32px, 4.5vw, 48px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.text-display-lg {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(24px, 3.5vw, 36px);
+  line-height: 1.25;
+}
+
+.text-display-md {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(20px, 2.5vw, 26px);
+  line-height: 1.3;
+}
+
+.text-body-lg {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.65;
+  max-width: 75ch; /* Optimum readability line length */
+}
+
+.text-body-md {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.text-body-sm {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.text-caption {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+/* Hide default layout constraints */
+#root {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  text-align: left !important;
+  border: none !important;
+  min-height: 100vh !important;
+}
+
+/* Premium Button System - Pill Shapes */
+.btn-primary {
+  background: var(--accent-cyan); /* Terracotta */
+  color: white;
+  border-radius: 9999px; /* Pill */
+  padding: 12px 28px;
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  transition: transform var(--ease-spring), box-shadow var(--ease-base), background var(--ease-base);
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: skewX(-25deg);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after {
+  animation: shimmer 1.5s infinite;
+}
+
+.btn-primary:hover {
+  transform: scale(1.025);
+  background: #b74c20; /* Deep Terracotta */
+  box-shadow: 0 8px 24px rgba(151, 71, 35, 0.25);
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--primary); /* Moss Green */
+  color: var(--text-primary);
+  border-radius: 9999px; /* Pill */
+  padding: 12px 28px;
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  transition: transform var(--ease-spring), background var(--ease-base), border-color var(--ease-base), box-shadow var(--ease-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  transform: scale(1.025);
+  background: rgba(40, 56, 39, 0.06);
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+  box-shadow: 0 4px 16px rgba(40, 56, 39, 0.12);
+}
+
+.btn-outline:active {
+  transform: scale(0.97);
+}
+
+body.light .btn-outline:hover {
+  background: rgba(40, 56, 39, 0.04);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  position: relative;
+  padding: 8px 16px;
+  transition: color var(--ease-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-ghost::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--primary);
+  transition: width var(--ease-base), left var(--ease-base);
+}
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+}
+
+.btn-ghost:hover::before {
+  width: 80%;
+  left: 10%;
+}
+
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  transition: transform var(--ease-spring), border-color var(--ease-base), background var(--ease-base);
+  cursor: pointer;
+}
+
+.btn-icon svg {
+  transition: transform var(--ease-spring);
+}
+
+.btn-icon:hover {
+  border-color: var(--primary);
+  background: rgba(40, 56, 39, 0.12);
+}
+
+.btn-icon:hover svg {
+  transform: scale(1.1);
+}
+
+/* Input Fields - Soft Inset tactile shapes */
+input, textarea, select {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px 16px;
+  color: var(--text-primary);
+  box-shadow: inset 0 2px 4px rgba(40, 56, 39, 0.03);
+  transition: border-color var(--ease-base), box-shadow var(--ease-base);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 0 3px rgba(40, 56, 39, 0.1);
+}
+
+body.light input, body.light textarea, body.light select {
+  background: #fbf2ea;
+  border-color: rgba(74, 88, 71, 0.15);
+  box-shadow: inset 0 2px 4px rgba(74, 88, 71, 0.04);
+}
+
+body.light input:focus, body.light textarea:focus, body.light select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(40, 56, 39, 0.08);
+}
